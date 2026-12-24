@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>범구 클리커</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 14% 16%, rgba(34, 211, 238, 0.36), transparent 44%),
+                radial-gradient(circle at 86% 18%, rgba(163, 230, 53, 0.25), transparent 46%),
+                radial-gradient(circle at 52% 90%, rgba(232, 121, 249, 0.26), transparent 50%),
+                linear-gradient(155deg, #051624 0%, #0a2d46 50%, #061322 100%);
+            color: #f8fafc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .aero-glass {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(6, 24, 38, 0.76) 100%);
+            backdrop-filter: blur(14px) saturate(1.45);
+            -webkit-backdrop-filter: blur(14px) saturate(1.45);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 12px 32px rgba(2, 132, 199, 0.26);
+        }
+        .aero-pill {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(15, 23, 42, 0.62) 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 12px rgba(34, 211, 238, 0.24);
+        }
+        @keyframes rainbowShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .rainbow-text {
+            background: linear-gradient(90deg, #ff595e, #ffca3a, #8ac926, #1982c4, #6a4c93, #ff595e);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.35)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
+            animation: rainbowShift 4s ease infinite;
+        }
+        .rainbow-border {
+            border-color: transparent !important;
+            box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.25), 0 0 24px rgba(168, 85, 247, 0.45);
+        }
+        .score-border-rainbow {
+            border: 3px solid transparent !important;
+            background: linear-gradient(180deg, rgba(6, 24, 38, 0.88), rgba(6, 24, 38, 0.88)) padding-box,
+                        linear-gradient(90deg, #ff595e, #ffca3a, #8ac926, #1982c4, #6a4c93, #ff595e) border-box;
+            background-size: 100% 100%, 300% 300%;
+            animation: rainbowShift 4s ease infinite;
+            box-shadow: 0 0 22px rgba(168, 85, 247, 0.55);
+        }
+        .score-text-rainbow-stroke {
+            -webkit-text-stroke: 3px #ff595e;
+            paint-order: stroke fill;
+            filter: drop-shadow(0 0 6px rgba(255, 89, 94, 0.85))
+                    drop-shadow(0 0 12px rgba(56, 189, 248, 0.65))
+                    drop-shadow(0 0 18px rgba(232, 121, 249, 0.55));
+        }
+        @keyframes scoreRainbowOutlineCycle {
+            0% {
+                -webkit-text-stroke-color: #ff595e;
+                text-shadow: 0 0 6px #ff595e, 0 0 14px #ffca3a, 0 0 22px #1982c4;
+            }
+            33% {
+                -webkit-text-stroke-color: #8ac926;
+                text-shadow: 0 0 6px #8ac926, 0 0 14px #22d3ee, 0 0 22px #a855f7;
+            }
+            66% {
+                -webkit-text-stroke-color: #1982c4;
+                text-shadow: 0 0 6px #1982c4, 0 0 14px #e879f9, 0 0 22px #ffca3a;
+            }
+            100% {
+                -webkit-text-stroke-color: #ff595e;
+                text-shadow: 0 0 6px #ff595e, 0 0 14px #ffca3a, 0 0 22px #1982c4;
+            }
+        }
+        .score-border-rainbow-outline {
+            -webkit-text-stroke: 3.5px #ff595e;
+            paint-order: stroke fill;
+            animation: scoreRainbowOutlineCycle 2.4s linear infinite;
+        }
+        .motto-border-rainbow {
+            border: 2px solid transparent !important;
+            background: linear-gradient(#0f172a, #0f172a) padding-box,
+                        linear-gradient(90deg, #ff595e, #ffca3a, #8ac926, #1982c4, #6a4c93, #ff595e) border-box;
+            background-size: 100% 100%, 300% 300%;
+            animation: rainbowShift 4s ease infinite;
+        }
+        .motto-text-rainbow-outline {
+            -webkit-text-stroke: 1.5px #ffffff;
+            paint-order: stroke fill;
+            filter:
+                drop-shadow(0 0 3px #ff595e)
+                drop-shadow(0 0 6px #ffca3a)
+                drop-shadow(0 0 9px #1982c4)
+                drop-shadow(0 0 12px #a855f7);
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, -20%) scale(0.85); }
+            100% { opacity: 0; transform: translate(-50%, -180%) scale(1.15); }
+        }
+        .floating-word {
+            position: fixed;
+            pointer-events: none;
+            font-weight: 900;
+            z-index: 40;
+            white-space: nowrap;
+            animation: floatUp 0.75s ease-out forwards;
+        }
+        @keyframes goldPulse {
+            0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+            20% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+            85% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -65%) scale(0.95); opacity: 0; }
+        }
+        @keyframes capsuleDrop {
+            0% { transform: translateY(-34px) scale(0.72) rotate(-14deg); opacity: 0; }
+            60% { transform: translateY(6px) scale(1.06) rotate(6deg); opacity: 1; }
+            100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+        }
+        @keyframes capsuleCrackTop {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-18px) rotate(-24deg); opacity: 0; }
+        }
+        @keyframes capsuleCrackBottom {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(16px) rotate(16deg); opacity: 0; }
+        }
+        @keyframes revealPop {
+            0% { transform: scale(0.55); opacity: 0; filter: brightness(2.2); }
+            70% { transform: scale(1.08); opacity: 1; filter: brightness(1.25); }
+            100% { transform: scale(1); opacity: 1; filter: brightness(1); }
+        }
+        @keyframes rareGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(34, 211, 238, 0.7), 0 0 34px rgba(232, 121, 249, 0.6); }
+            50% { box-shadow: 0 0 30px rgba(250, 204, 21, 0.95), 0 0 52px rgba(56, 189, 248, 0.9); }
+        }
+        @keyframes machineShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-4px) rotate(-1.2deg); }
+            40% { transform: translateX(4px) rotate(1.2deg); }
+            60% { transform: translateX(-3px) rotate(-0.8deg); }
+            80% { transform: translateX(3px) rotate(0.8deg); }
+        }
+        @keyframes knobSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes capsuleEject {
+            0% { transform: translateY(-48px) scale(0.55) rotate(-22deg); opacity: 0; }
+            45% { transform: translateY(10px) scale(1.12) rotate(10deg); opacity: 1; }
+            72% { transform: translateY(-8px) scale(1.03) rotate(-6deg); opacity: 1; }
+            100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+        }
+        @keyframes goldNeonSweep {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .capsule-drop { animation: capsuleDrop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .capsule-eject { animation: capsuleEject 0.56s cubic-bezier(0.18, 1.25, 0.32, 1) forwards; }
+        .capsule-machine-shake { animation: machineShake 0.48s ease-in-out; }
+        .capsule-knob-spin { animation: knobSpin 0.52s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .capsule-shell-open .capsule-top { animation: capsuleCrackTop 0.38s ease-out forwards; }
+        .capsule-shell-open .capsule-bottom { animation: capsuleCrackBottom 0.38s ease-out forwards; }
+        .capsule-item-reveal { opacity: 0; animation: revealPop 0.42s cubic-bezier(0.2, 1.2, 0.3, 1) forwards; }
+        .rare-card {
+            animation: rareGlow 1.35s ease-in-out infinite, goldNeonSweep 3.2s ease infinite;
+            background:
+                linear-gradient(145deg, rgba(250, 204, 21, 0.28), rgba(232, 121, 249, 0.34) 48%, rgba(34, 211, 238, 0.24) 76%, rgba(15, 23, 42, 0.95));
+            background-size: 240% 240%;
+            box-shadow: 0 0 22px rgba(250, 204, 21, 0.65), 0 0 38px rgba(232, 121, 249, 0.55), inset 0 0 14px rgba(254, 240, 138, 0.45);
+        }
+        .gacha-dome-sphere {
+            background:
+                radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.65), rgba(34, 211, 238, 0.24) 38%, rgba(168, 85, 247, 0.22) 72%, rgba(6, 24, 38, 0.88));
+            box-shadow: inset 0 6px 18px rgba(255, 255, 255, 0.45), 0 0 24px rgba(34, 211, 238, 0.32);
+        }
+        @keyframes scanSweep {
+            0% { transform: translateY(-120%); opacity: 0; }
+            25% { opacity: 0.95; }
+            100% { transform: translateY(240%); opacity: 0; }
+        }
+        @keyframes shockRing {
+            0% { transform: scale(0.35); opacity: 0.95; }
+            100% { transform: scale(1.9); opacity: 0; }
+        }
+        @keyframes sparkleBurst {
+            0% { transform: translate(-50%, -50%) scale(0.2) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx, 0px), var(--ty, -44px)) scale(1.25) rotate(160deg); opacity: 0; }
+        }
+        .capsule-scan-beam {
+            position: absolute;
+            inset-x: -10%;
+            height: 28%;
+            background: linear-gradient(180deg, transparent, rgba(34, 211, 238, 0.8), rgba(255, 255, 255, 0.95), transparent);
+            filter: blur(2px);
+            animation: scanSweep 0.55s ease-out forwards;
+            pointer-events: none;
+            z-index: 25;
+        }
+        .capsule-shockwave {
+            position: absolute;
+            inset: 10%;
+            border-radius: 9999px;
+            border: 2px solid rgba(250, 204, 21, 0.9);
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.85);
+            animation: shockRing 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            pointer-events: none;
+            z-index: 18;
+        }
+        .capsule-spark {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 30;
+            animation: sparkleBurst 0.65s ease-out forwards;
+        }
+        .gacha-machine-body {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.35), rgba(34, 211, 238, 0.16) 45%, rgba(15, 23, 42, 0.88));
+            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.55), 0 0 28px rgba(34, 211, 238, 0.28);
+        }
+        .gacha-cabinet {
+            background:
+                radial-gradient(circle at 50% 10%, rgba(34, 211, 238, 0.26), transparent 55%),
+                linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(8, 30, 49, 0.96) 55%, rgba(17, 24, 39, 0.98) 100%);
+            border: 2px solid rgba(103, 232, 249, 0.55);
+            box-shadow:
+                inset 0 2px 12px rgba(255, 255, 255, 0.32),
+                0 0 38px rgba(34, 211, 238, 0.3),
+                0 0 64px rgba(232, 121, 249, 0.18);
+        }
+        .gacha-glass-dome {
+            background:
+                radial-gradient(circle at 28% 20%, rgba(255, 255, 255, 0.68), rgba(34, 211, 238, 0.18) 42%, rgba(232, 121, 249, 0.16) 72%, rgba(2, 6, 23, 0.88));
+            box-shadow:
+                inset 0 10px 24px rgba(255, 255, 255, 0.45),
+                inset 0 -14px 26px rgba(34, 211, 238, 0.28),
+                0 0 30px rgba(56, 189, 248, 0.32);
+        }
+        @keyframes domeCapsuleBob {
+            0%, 100% { transform: translateY(0px) rotate(-6deg); }
+            50% { transform: translateY(-6px) rotate(8deg); }
+        }
+        .dome-capsule-bob {
+            animation: domeCapsuleBob 2.2s ease-in-out infinite;
+        }
+        @keyframes rareHaloSpin {
+            0% { transform: rotate(0deg) scale(0.95); opacity: 0.75; }
+            50% { transform: rotate(180deg) scale(1.12); opacity: 1; }
+            100% { transform: rotate(360deg) scale(0.95); opacity: 0.75; }
+        }
+        .rare-halo-ring {
+            position: absolute;
+            inset: -14px;
+            border-radius: 24px;
+            background: conic-gradient(from 0deg, #fde047, #e879f9, #22d3ee, #4ade80, #fde047);
+            filter: blur(8px);
+            opacity: 0.78;
+            animation: rareHaloSpin 3.6s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes shellSplitTop {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            55% { transform: translateY(-24px) rotate(-34deg) scale(1.08); opacity: 1; }
+            100% { transform: translateY(-42px) rotate(-52deg) scale(0.86); opacity: 0; }
+        }
+        @keyframes shellSplitBottom {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            55% { transform: translateY(20px) rotate(24deg) scale(1.06); opacity: 1; }
+            100% { transform: translateY(38px) rotate(40deg) scale(0.86); opacity: 0; }
+        }
+        .capsule-open-top { animation: shellSplitTop 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .capsule-open-bottom { animation: shellSplitBottom 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .gold-banner {
+            position: fixed;
+            left: 50%;
+            top: 46%;
+            z-index: 50;
+            pointer-events: none;
+            font-size: clamp(2rem, 7vw, 4.2rem);
+            font-weight: 900;
+            color: #fde047;
+            text-shadow: 0 0 24px rgba(250, 204, 21, 0.9), 0 4px 0 #854d0e;
+            animation: goldPulse 1.6s ease-out forwards;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden bg-slate-950 text-slate-100">
+    <!-- 상단 메뉴바 -->
+    <header class="shrink-0 z-30 aero-glass px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btn-open-shop" class="px-2.5 py-1.5 rounded-xl aero-pill border border-cyan-300/45 text-cyan-100 text-xs font-bold active:scale-95">상점</button>
+            <button id="btn-open-gacha" class="px-2.5 py-1.5 rounded-xl aero-pill border border-fuchsia-300/50 text-fuchsia-100 text-xs font-bold active:scale-95">뽑기</button>
+            <button id="btn-open-equip" class="px-2.5 py-1.5 rounded-xl aero-pill border border-sky-300/50 text-sky-100 text-xs font-bold active:scale-95">내 아이템</button>
+            <button id="btn-open-missions" class="px-2.5 py-1.5 rounded-xl aero-pill border border-emerald-300/50 text-emerald-100 text-xs font-bold active:scale-95">미션</button>
+            <button id="btn-open-dex" class="px-2.5 py-1.5 rounded-xl aero-pill border border-lime-300/50 text-lime-100 text-xs font-bold active:scale-95">도감</button>
+            <div class="h-4 w-px bg-cyan-200/25 mx-0.5"></div>
+            <button id="btn-open-battle" class="px-2.5 py-1.5 rounded-xl aero-pill border border-pink-300/50 text-pink-100 text-xs font-bold active:scale-95">⚔️ 배틀</button>
+            <button id="btn-open-rank" class="px-2.5 py-1.5 rounded-xl aero-pill border border-amber-300/50 text-amber-100 text-xs font-bold active:scale-95">🏆 랭킹</button>
+            <button id="btn-open-settings" class="px-2.5 py-1.5 rounded-xl aero-pill border border-white/35 text-slate-100 text-xs font-bold active:scale-95">⚙️</button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+            <div class="text-right leading-tight">
+                <div class="font-bold text-white">
+                    <span id="display-username">플레이어</span>
+                    <span id="display-motto" class="text-[11px] text-indigo-300 ml-1"></span>
+                </div>
+                <div class="text-[11px] text-slate-400 flex items-center justify-end gap-1.5">
+                    <span id="country-flag">🇰🇷</span>
+                    <span id="country-name">대한민국</span>
+                    <span>·</span>
+                    <span>🍕 <b id="display-pizza" class="text-amber-300">0</b></span>
+                    <span>·</span>
+                    <span>🎟️ <b id="display-tickets" class="text-fuchsia-300">0</b></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 터치 스테이지 -->
+    <main id="stage" class="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center cursor-pointer px-4 py-6">
+        <div id="character-frame" class="relative w-full max-w-[min(82vw,600px)] h-[min(66vh,540px)] rounded-3xl overflow-hidden flex items-center justify-center border-4 border-cyan-300/35 aero-glass shadow-2xl transition-transform duration-75">
+            <img
+                id="cat-image-1"
+                src="bg damungeo.jpeg"
+                alt=""
+                class="w-full h-full object-contain select-none pointer-events-none opacity-100"
+                onerror="this.style.opacity='0'; document.getElementById('cat-fallback-1').style.display='flex';"
+            />
+            <div id="cat-fallback-1" style="display:none;" class="absolute inset-0 w-full h-full items-center justify-center bg-slate-900/90 text-cyan-200 text-sm font-bold pointer-events-none">
+                1번 사진 (bg damungeo.jpeg)
+            </div>
+            <img
+                id="cat-image-2"
+                src="ip yeon geo.jpeg"
+                alt=""
+                class="absolute inset-0 w-full h-full object-contain select-none pointer-events-none opacity-0"
+                onerror="this.style.opacity='0'; this.dataset.broken='1'; document.getElementById('cat-fallback-2').style.display='none';"
+            />
+            <div id="cat-fallback-2" style="display:none;" class="absolute inset-0 w-full h-full items-center justify-center bg-gradient-to-br from-fuchsia-600/90 via-cyan-500/85 to-amber-300/90 text-slate-950 text-lg font-black pointer-events-none">
+                2번 사진 (ip yeon geo.jpeg)
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-slate-950/20 pointer-events-none"></div>
+        </div>
+
+        <div class="absolute top-5 left-1/2 -translate-x-1/2 z-20 text-center pointer-events-none px-4">
+            <div id="score-display" class="text-6xl sm:text-7xl font-black tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] transition-transform duration-75">0</div>
+            <div id="buff-timer" class="mt-1 text-sm font-black text-amber-300 drop-shadow hidden"></div>
+        </div>
+
+        <aside id="battle-hud" class="hidden fixed top-16 right-3 z-30 w-44 rounded-2xl bg-slate-950/90 border border-rose-400/40 p-2.5 text-xs pointer-events-none">
+            <div class="flex items-center justify-between text-rose-300 font-black mb-1.5">
+                <span>⚔️ 배틀</span>
+                <span id="battle-timer">15.0s</span>
+            </div>
+            <div id="battle-players-list" class="space-y-1"></div>
+        </aside>
+    </main>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-slate-900/95 border border-white/20 text-xs font-bold text-white shadow-xl hidden"></div>
+
+    <!-- 최초 닉네임 입력 모달 -->
+    <div id="name-modal" class="fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur flex items-center justify-center p-4 hidden">
+        <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-white/15 p-6 space-y-4">
+            <h2 class="text-xl font-black text-center">닉네임 입력</h2>
+            <p class="text-xs text-slate-400 text-center">랭킹에 등록될 이름을 입력해주세요. 같은 단말기에서는 기록이 유지됩니다.</p>
+            <div class="flex gap-2">
+                <input id="init-name-input" type="text" maxlength="14" placeholder="예: 귀여운 터키시앙고라" class="flex-1 px-4 py-3 rounded-2xl bg-slate-950 border border-white/15 text-sm outline-none focus:border-amber-400" />
+                <button id="btn-random-init-name" type="button" class="px-3.5 py-3 rounded-2xl bg-cyan-400 text-slate-950 font-black text-xs shrink-0 active:scale-95">🎲 랜덤</button>
+            </div>
+            <button id="btn-save-init-name" class="w-full py-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm active:scale-95">시작하기</button>
+        </div>
+    </div>
+
+    <!-- 공용 모달 -->
+    <div id="common-modal" class="fixed inset-0 z-50 bg-sky-950/65 backdrop-blur-md flex items-center justify-center p-3 hidden">
+        <div class="w-full max-w-lg max-h-[85vh] flex flex-col rounded-3xl aero-glass overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/20">
+                <h3 id="modal-title" class="font-black text-base text-cyan-100"></h3>
+                <button id="btn-close-modal" class="px-3 py-1 rounded-xl aero-pill border border-white/30 text-xs font-bold hover:brightness-110">닫기</button>
+            </div>
+            <div id="modal-body" class="p-4 overflow-y-auto flex-1"></div>
+        </div>
+    </div>
+
+    <!-- 뽑기 결과 팝업 -->
+    <div id="gacha-result-popup" class="fixed inset-0 z-[65] bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center p-4 hidden cursor-pointer">
+        <div class="text-sm font-black text-cyan-200 mb-3 tracking-wide drop-shadow">캡슐 오픈! (아무 곳이나 탭해서 닫기)</div>
+        <div id="gacha-result-grid" class="w-full max-w-md grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+
+    <!-- 쿠폰 등록 안내 창 -->
+    <div id="coupon-done-modal" class="fixed inset-0 z-[68] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="w-full max-w-xs rounded-3xl aero-glass border border-cyan-300/50 p-5 text-center space-y-4">
+            <div class="text-base font-black text-cyan-100">🎁 등록 알림</div>
+            <div id="coupon-done-message" class="text-sm text-slate-100 leading-relaxed">보상이 지급되었습니다.</div>
+            <button id="btn-close-coupon-done" class="w-full py-2.5 rounded-2xl bg-cyan-300 text-slate-950 font-black text-sm active:scale-95">닫기</button>
+        </div>
+    </div>
+
+    <!-- 배틀 결과 모달 -->
+    <div id="battle-result-modal" class="fixed inset-0 z-[65] bg-slate-950/90 backdrop-blur flex items-center justify-center p-4 hidden">
+        <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-rose-400/40 p-5 space-y-4">
+            <h3 class="text-lg font-black text-center text-rose-300">⚔️ 배틀 종료!</h3>
+            <div id="battle-result-list" class="space-y-1.5 text-sm"></div>
+            <button id="btn-battle-result-exit" class="w-full py-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm active:scale-95">나가기</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const STORAGE_KEY = 'bumgu_clicker_state_v1';
+            const RANK_KEY = 'bumgu_clicker_ranks_v1';
+
+            const BASE_TITLES = ['우유', '피자', '타디시', '고영웅', '빌드', 'Bruh', '퍼블', '아되'];
+            const NORMAL_TITLES = ['펜타 킬', '쿼드라 킬', '트리플 킬', '더블 킬', '냄새', '미래', '엉덩이', '범구', '파란안경', '방이역', '라이엇', '넥슨', '블볼', '롤링스카이', '투깝스허준서이'];
+            const RARE_TITLES = ['심현주', '김주웅', '제라드웨이', 'Killjoy'];
+
+            const NICK_ADJECTIVES = ['귀여운', '무서운', '땅을파는', '전설의', '배고픈', '졸린', '반짝이는', '화난', '행복한', '느긋한'];
+            const NICK_ANIMALS = ['터키시앙고라', '원앙', '참새', '고양이', '비둘기', '수달', '두더지', '펭귄', '다람쥐', '부엉이'];
+
+            function generateRandomNickname() {
+                const adj = NICK_ADJECTIVES[Math.floor(Math.random() * NICK_ADJECTIVES.length)];
+                const animal = NICK_ANIMALS[Math.floor(Math.random() * NICK_ANIMALS.length)];
+                return `${adj} ${animal}`;
+            }
+
+            const COLORS = [
+                { id: 'white', label: '하양', css: '#ffffff', rare: false },
+                { id: 'black', label: '검정', css: '#111827', rare: false },
+                { id: 'red', label: '빨강', css: '#ef4444', rare: false },
+                { id: 'orange', label: '주황', css: '#f97316', rare: false },
+                { id: 'yellow', label: '노랑', css: '#eab308', rare: false },
+                { id: 'green', label: '초록', css: '#22c55e', rare: false },
+                { id: 'blue', label: '파랑', css: '#3b82f6', rare: false },
+                { id: 'indigo', label: '남색', css: '#4f46e5', rare: false },
+                { id: 'purple', label: '보라', css: '#a855f7', rare: false },
+                { id: 'pink', label: '분홍', css: '#ec4899', rare: false },
+                { id: 'custom', label: '커스텀', css: '#38bdf8', rare: true },
+                { id: 'rainbow', label: '무지개', css: 'rainbow', rare: true }
+            ];
+
+            const FONT_SIZES = Array.from({ length: 21 }, (_, i) => 50 + i * 10);
+
+            const memoryStore = {};
+            function safeGet(k) {
+                try { return localStorage.getItem(k); } catch (e) { return memoryStore[k] || null; }
+            }
+            function safeSet(k, v) {
+                try { localStorage.setItem(k, v); } catch (e) { memoryStore[k] = v; }
+            }
+
+            function normalizeHex(val, fallback) {
+                if (!val || typeof val !== 'string') return fallback;
+                let s = val.trim();
+                if (!s.startsWith('#')) s = '#' + s;
+                if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
+                return fallback;
+            }
+
+            function getTodayKey() {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+
+            function getWeekKey() {
+                const d = new Date();
+                const day = d.getDay();
+                const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+                const monday = new Date(d.setDate(diff));
+                return `${monday.getFullYear()}-W${monday.getMonth() + 1}-${monday.getDate()}`;
+            }
+
+            function defaultState() {
+                return {
+                    name: '',
+                    motto: '전설의 손가락',
+                    count: 0,
+                    pizza: 0,
+                    tickets: 0,
+                    volume: 0.7,
+                    redeemedCoupons: [],
+                    upgrades: { click: 1, pizza: 1, cps: 0 },
+                    gachaCount: 0,
+                    pityCounter: 0,
+                    nexonRice: { date: getTodayKey(), count: 0 },
+                    missionStats: {
+                        dailyKey: getTodayKey(),
+                        weeklyKey: getWeekKey(),
+                        dailyTouches: 0,
+                        weeklyTouches: 0,
+                        battleWins: 0,
+                        battlePlays: 0,
+                        infiniteLevel: 1,
+                        claimed: {}
+                    },
+                    unlockedTitles: [...BASE_TITLES],
+                    activeTitles: [...BASE_TITLES],
+                    unlockedColors: ['white'],
+                    unlockedBorders: ['none'],
+                    unlockedFontSizes: [50],
+                    unlockedMottoColors: ['white'],
+                    unlockedMottoBorders: ['none'],
+                    dex: {},
+                    equipped: {
+                        scoreColor: 'white',
+                        scoreBorder: 'none',
+                        customColor: '#38bdf8',
+                        customBorder: '#38bdf8',
+                        titleFontSize: 50,
+                        titleColor: 'white',
+                        titleBorder: 'none',
+                        titleCustomColor: '#38bdf8',
+                        titleCustomBorder: '#38bdf8',
+                        mottoColor: 'white',
+                        mottoBorder: 'none',
+                        mottoCustomColor: '#38bdf8',
+                        mottoCustomBorder: '#38bdf8'
+                    },
+                    country: { code: 'KR', name: '대한민국', flag: '🇰🇷' }
+                };
+            }
+
+            let state = defaultState();
+            try {
+                const raw = safeGet(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    const def = defaultState();
+                    state = {
+                        unlockedMottoColors: ['white'],
+                        unlockedMottoBorders: ['none'],
+                        dex: {},
+                        equipped: {
+                            scoreColor: 'white',
+                            scoreBorder: 'none',
+                            customColor: '#38bdf8',
+                            customBorder: '#38bdf8',
+                            titleFontSize: 50,
+                            titleColor: 'white',
+                            titleBorder: 'none',
+                            titleCustomColor: '#38bdf8',
+                            titleCustomBorder: '#38bdf8',
+                            mottoColor: 'white',
+                            mottoBorder: 'none',
+                            mottoCustomColor: '#38bdf8',
+                            mottoCustomBorder: '#38bdf8',
+                            mottoTextColor: 'white',
+                            mottoTextCustomColor: '#38bdf8'
+                        },
+                        country: { code: 'KR', name: '대한민국', flag: '🇰🇷' }
+                    };
+                }
+            } catch (e) {
+                state = defaultState();
+            }
+
+            function ensureDailyNexonRice() {
+                const today = getTodayKey();
+                if (!state.nexonRice || state.nexonRice.date !== today) {
+                    state.nexonRice = { date: today, count: 0 };
+                }
+            }
+
+            function ensureMissionPeriods() {
+                const today = getTodayKey();
+                const week = getWeekKey();
+                const ms = state.missionStats;
+                if (ms.dailyKey !== today) {
+                    ms.dailyKey = today;
+                    ms.dailyTouches = 0;
+                    Object.keys(ms.claimed).forEach(k => { if (k.includes('_daily_')) delete ms.claimed[k]; });
+                }
+                if (ms.weeklyKey !== week) {
+                    ms.weeklyKey = week;
+                    ms.weeklyTouches = 0;
+                    Object.keys(ms.claimed).forEach(k => { if (k.includes('_weekly_')) delete ms.claimed[k]; });
+                }
+            }
+
+            ensureDailyNexonRice();
+            ensureMissionPeriods();
+
+            let isModalOpen = false;
+            let isPressed = false;
+            let releaseTimer = null;
+            let activePointerId = null;
+            let tripleBuffUntil = 0;
+            let isBattleActive = false;
+            let battleScore = 0;
+            let battleEndAt = 0;
+            let battlePlayers = [];
+            let battleInterval = null;
+            let botInterval = null;
+            let lobbyChannel = null;
+            let lobbyState = null;
+
+            const stage = document.getElementById('stage');
+            const catImage1 = document.getElementById('cat-image-1');
+            const catImage2 = document.getElementById('cat-image-2');
+            const catFallback2 = document.getElementById('cat-fallback-2');
+            const characterFrame = document.getElementById('character-frame');
+            const scoreDisplay = document.getElementById('score-display');
+            const buffTimer = document.getElementById('buff-timer');
+            const nameModal = document.getElementById('name-modal');
+            const commonModal = document.getElementById('common-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+            const gachaResultPopup = document.getElementById('gacha-result-popup');
+            const gachaResultGrid = document.getElementById('gacha-result-grid');
+            const couponDoneModal = document.getElementById('coupon-done-modal');
+            const couponDoneMessage = document.getElementById('coupon-done-message');
+            const battleHud = document.getElementById('battle-hud');
+            const battleTimerEl = document.getElementById('battle-timer');
+            const battlePlayersList = document.getElementById('battle-players-list');
+            const battleResultModal = document.getElementById('battle-result-modal');
+            const battleResultList = document.getElementById('battle-result-list');
+
+            function setSecondImageActive(active) {
+                const img2Broken = catImage2.dataset.broken === '1';
+                if (active) {
+                    catImage1.style.opacity = '0';
+                    if (img2Broken) {
+                        catImage2.style.opacity = '0';
+                        catFallback2.style.display = 'flex';
+                    } else {
+                        catImage2.style.opacity = '1';
+                        catFallback2.style.display = 'none';
+                    }
+                } else {
+                    catImage2.style.opacity = '0';
+                    catFallback2.style.display = 'none';
+                    catImage1.style.opacity = '1';
+                }
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(showToast._t);
+                showToast._t = setTimeout(() => el.classList.add('hidden'), 2000);
+            }
+
+            function saveRanks() {
+                if (!state.name) return;
+                let ranks = [];
+                try { ranks = JSON.parse(safeGet(RANK_KEY) || '[]'); } catch (e) { ranks = []; }
+                const idx = ranks.findIndex(r => r.name === state.name);
+                const entry = { name: state.name, motto: state.motto, count: state.count, country: state.country?.flag || '🇰🇷' };
+                if (idx >= 0) ranks[idx] = entry;
+                else ranks.push(entry);
+                ranks.sort((a, b) => b.count - a.count);
+                safeSet(RANK_KEY, JSON.stringify(ranks.slice(0, 50)));
+            }
+
+            function saveAll() {
+                safeSet(STORAGE_KEY, JSON.stringify(state));
+                saveRanks();
+            }
+
+            function applyColorStyle(el, colorId, customHex, isBorder) {
+                el.classList.remove('rainbow-text', 'rainbow-border');
+                const isRainbowAllowedEl = (el === scoreDisplay) || (el === characterFrame);
+                const effectiveColorId = (colorId === 'rainbow' && !isRainbowAllowedEl) ? 'white' : colorId;
+                if (isBorder) {
+                    el.style.borderColor = 'transparent';
+                    el.style.boxShadow = '';
+                    if (effectiveColorId === 'none') return;
+                    if (effectiveColorId === 'rainbow') {
+                        el.classList.add('rainbow-border');
+                        return;
+                    }
+                    const hex = effectiveColorId === 'custom' ? customHex : (COLORS.find(c => c.id === effectiveColorId)?.css || '#ffffff');
+                    el.style.borderColor = hex;
+                    el.style.boxShadow = `inset 0 0 0 3px ${hex}55`;
+                    return;
+                }
+                el.style.color = '';
+                el.style.webkitTextFillColor = '';
+                el.style.filter = '';
+                if (effectiveColorId === 'rainbow') {
+                    el.classList.add('rainbow-text');
+                    return;
+                }
+                const hex = effectiveColorId === 'custom' ? customHex : (COLORS.find(c => c.id === effectiveColorId)?.css || '#ffffff');
+                el.style.color = hex;
+                el.style.webkitTextFillColor = hex;
+            }
+
+            function applyScoreBorderStyle(el) {
+                const eq = state.equipped || {};
+                const borderId = eq.scoreBorder || 'none';
+                el.classList.remove('score-border-rainbow', 'score-text-rainbow-stroke', 'score-border-rainbow-outline');
+                el.style.border = '';
+                el.style.boxShadow = '';
+                el.style.padding = '';
+                el.style.borderRadius = '';
+                el.style.webkitTextStroke = '';
+                el.style.webkitTextStrokeColor = '';
+                el.style.textShadow = '';
+                el.style.paintOrder = '';
+
+                if (borderId === 'none') return;
+
+                if (borderId === 'rainbow') {
+                    // 횟수 글자 자체의 외곽선(테두리)에 무지개 스트로크와 글로우 순환을 적용(흰색 덮어쓰기 방지)
+                    el.classList.add('score-border-rainbow-outline');
+                    return;
+                }
+
+                el.style.padding = '4px 18px';
+                el.style.borderRadius = '20px';
+
+                const hex = borderId === 'custom'
+                    ? normalizeHex(eq.customBorder, '#38bdf8')
+                    : (COLORS.find(c => c.id === borderId)?.css || '#38bdf8');
+                el.style.border = `3px solid ${hex}`;
+                el.style.boxShadow = `0 0 18px ${hex}88, inset 0 0 10px ${hex}44`;
+            }
+
+            function applyMottoStyle(el) {
+                el.classList.remove('rainbow-text', 'motto-border-rainbow', 'motto-text-rainbow-outline');
+                el.style.color = '';
+                el.style.webkitTextFillColor = '';
+                el.style.webkitTextStroke = '';
+                el.style.paintOrder = '';
+                el.style.border = '1px solid transparent';
+                el.style.boxShadow = '';
+                el.style.padding = '1px 6px';
+                el.style.borderRadius = '8px';
+
+                const eq = state.equipped;
+                // 문구 전용 색상이 지정되어 있으면 우선 적용하고, 없으면 기존 mottoColor를 폴백으로 사용
+                const textColorId = eq.mottoTextColor || eq.mottoColor || 'white';
+                if (textColorId === 'rainbow') {
+                    el.classList.add('rainbow-text');
+                } else {
+                    const hex = textColorId === 'custom'
+                        ? normalizeHex(eq.mottoTextCustomColor || eq.mottoCustomColor, '#38bdf8')
+                        : (COLORS.find(c => c.id === textColorId)?.css || '#93c5fd');
+                    el.style.color = hex;
+                    el.style.webkitTextFillColor = hex;
+                }
+
+                // 닉네임(표시 이름)에도 문구/닉네임 무지개 테두리 적용 시 색상이 가려지지 않도록 별도 적용
+                const userEl = document.getElementById('display-username');
+                if (userEl) {
+                    userEl.classList.remove('rainbow-text', 'motto-text-rainbow-outline');
+                    userEl.style.webkitTextStroke = '';
+                    userEl.style.paintOrder = '';
+                    const nickColorId = eq.mottoColor || 'white';
+                    if (nickColorId === 'rainbow') {
+                        userEl.classList.add('rainbow-text');
+                    } else {
+                        const nHex = nickColorId === 'custom'
+                            ? normalizeHex(eq.mottoCustomColor, '#38bdf8')
+                            : (COLORS.find(c => c.id === nickColorId)?.css || '#ffffff');
+                        userEl.style.color = nHex;
+                        userEl.style.webkitTextFillColor = nHex;
+                    }
+                    if (eq.mottoBorder === 'rainbow') {
+                        userEl.classList.add('motto-text-rainbow-outline');
+                        userEl.style.webkitTextStroke = '0.8px rgba(255,255,255,0.65)';
+                    }
+                }
+
+                if (eq.mottoBorder === 'rainbow') {
+                    // 박스 테두리 대신 무지개 외곽선 글로우만 적용해 문구/닉네임 색상을 유지
+                    el.classList.add('motto-text-rainbow-outline');
+                    el.style.webkitTextStroke = '0.8px rgba(255,255,255,0.65)';
+                    el.style.border = 'none';
+                    el.style.boxShadow = 'none';
+                } else if (eq.mottoBorder && eq.mottoBorder !== 'none') {
+                    const bHex = eq.mottoBorder === 'custom'
+                        ? normalizeHex(eq.mottoCustomBorder, '#38bdf8')
+                        : (COLORS.find(c => c.id === eq.mottoBorder)?.css || '#93c5fd');
+                    el.style.border = `1.5px solid ${bHex}`;
+                    el.style.boxShadow = `0 0 8px ${bHex}55`;
+                }
+            }
+
+            function renderHUD() {
+                document.getElementById('display-username').textContent = state.name || '플레이어';
+                const mottoEl = document.getElementById('display-motto');
+                mottoEl.textContent = state.motto ? state.motto : '';
+                mottoEl.style.display = state.motto ? 'inline-block' : 'none';
+                applyMottoStyle(mottoEl);
+                document.getElementById('display-pizza').textContent = state.pizza.toLocaleString();
+                document.getElementById('display-tickets').textContent = (state.tickets || 0).toLocaleString();
+                document.getElementById('country-flag').textContent = state.country?.flag || '🇰🇷';
+                document.getElementById('country-name').textContent = state.country?.name || '대한민국';
+
+                scoreDisplay.textContent = state.count.toLocaleString();
+                applyColorStyle(scoreDisplay, state.equipped.scoreColor, state.equipped.customColor, false);
+                applyScoreBorderStyle(scoreDisplay);
+                if (state.equipped.scoreBorder === 'rainbow') {
+                    characterFrame.classList.remove('rainbow-border');
+                    characterFrame.style.borderColor = '';
+                    characterFrame.style.boxShadow = '';
+                } else {
+                    applyColorStyle(characterFrame, state.equipped.scoreBorder, state.equipped.customBorder, true);
+                }
+            }
+
+            function openModal(title, html) {
+                modalTitle.textContent = title || '';
+                modalBody.innerHTML = html || '';
+                commonModal.classList.remove('hidden');
+                isModalOpen = true;
+            }
+
+            function closeModal() {
+                commonModal.classList.add('hidden');
+                modalBody.innerHTML = '';
+                isModalOpen = false;
+            }
+
+            function openCouponNotice(message) {
+                couponDoneMessage.textContent = message || '보상이 지급되었습니다.';
+                couponDoneModal.classList.remove('hidden');
+            }
+
+            function playPopSound() {
+                const vol = typeof state.volume === 'number' ? state.volume : 0.7;
+                if (vol <= 0) return;
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (!playPopSound._ctx) playPopSound._ctx = new AudioCtx();
+                    const ctx = playPopSound._ctx;
+                    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(Math.min(0.25, vol * 0.2), ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.095);
+                } catch (e) {}
+            }
+
+            function renderBattleHud() {
+                const sorted = [...battlePlayers].sort((a, b) => b.score - a.score);
+                battlePlayersList.innerHTML = sorted.map((p, i) => `
+                    <div class="flex items-center justify-between px-1.5 py-0.5 rounded ${p.isMe ? 'bg-amber-400/20 text-amber-200 font-bold' : 'text-slate-200'}">
+                        <span class="truncate">${i + 1}. ${p.name}</span>
+                        <span class="ml-1 shrink-0">${p.score}</span>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+            commonModal.addEventListener('click', (e) => {
+                if (e.target === commonModal) closeModal();
+            });
+            document.getElementById('btn-close-coupon-done').addEventListener('click', () => {
+                couponDoneModal.classList.add('hidden');
+            });
+            couponDoneModal.addEventListener('click', (e) => {
+                if (e.target === couponDoneModal) couponDoneModal.classList.add('hidden');
+            });
+
+            function renderRankModal(query = '') {
+                const q = String(query || '').trim().toLowerCase();
+                let ranks = [];
+                try { ranks = JSON.parse(safeGet(RANK_KEY) || '[]'); } catch (e) { ranks = []; }
+                if (state.name) {
+                    const selfIdx = ranks.findIndex(r => r.name === state.name);
+                    const selfEntry = { name: state.name, motto: state.motto, count: state.count, country: state.country?.flag || '🇰🇷' };
+                    if (selfIdx >= 0) ranks[selfIdx] = selfEntry;
+                    else ranks.push(selfEntry);
+                }
+                ranks.sort((a, b) => (b.count || 0) - (a.count || 0));
+                const filtered = q
+                    ? ranks.filter(r => String(r.name || '').toLowerCase().includes(q) || String(r.motto || '').toLowerCase().includes(q))
+                    : ranks;
+
+                const safeQuery = String(query || '').replace(/"/g, '&quot;');
+                const rowsHtml = filtered.length
+                    ? filtered.slice(0, 30).map((r, i) => {
+                        const isMe = r.name === state.name;
+                        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+                        return `
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${isMe ? 'bg-amber-400/20 border border-amber-300/40' : 'bg-slate-900/80 border border-white/10'}">
+                                <div class="min-w-0">
+                                    <div class="font-black text-sm truncate">
+                                        <span class="mr-1.5">${medal}</span>
+                                        <span>${r.country || '🇰🇷'}</span>
+                                        <span class="ml-1">${r.name || '플레이어'}</span>
+                                        ${r.motto ? `<span class="text-[11px] text-cyan-300 ml-1.5 font-normal">${r.motto}</span>` : ''}
+                                    </div>
+                                </div>
+                                <div class="font-black text-amber-300 text-sm shrink-0">${Number(r.count || 0).toLocaleString()}</div>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<div class="text-center text-xs text-slate-400 py-8">검색 결과가 없습니다.</div>`;
+
+                openModal('🏆 랭킹', `
+                    <div class="space-y-3">
+                        <input id="rank-search-input" type="text" value="${safeQuery}" placeholder="닉네임 또는 문구로 검색..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950/80 border border-white/15 text-sm outline-none focus:border-amber-300" />
+                        <div class="space-y-2">${rowsHtml}</div>
+                    </div>
+                `);
+
+                const input = document.getElementById('rank-search-input');
+                if (input) {
+                    input.oninput = (e) => {
+                        const val = e.target.value;
+                        renderRankModal(val);
+                        const nextInput = document.getElementById('rank-search-input');
+                        if (nextInput) {
+                            nextInput.focus();
+                            nextInput.setSelectionRange(val.length, val.length);
+                        }
+                    };
+                }
+            }
+
+            document.getElementById('btn-open-rank').addEventListener('click', () => renderRankModal(''));
+
+            function getUpgradeCost(type) {
+                const lv = Number(state.upgrades?.[type] || 1);
+                if (type === 'click') return Math.round(50 * Math.pow(1.45, lv - 1));
+                if (type === 'pizza') return Math.round(50 * Math.pow(1.5, lv - 1));
+                if (type === 'cps') return Math.round(50 * Math.pow(1.55, lv));
+                return 50;
+            }
+
+            function getClickGain() {
+                const lv = Number(state.upgrades?.click || 1);
+                const buff = Date.now() < tripleBuffUntil ? 3 : 1;
+                return lv * buff;
+            }
+
+            function getPizzaGain() {
+                const lv = Number(state.upgrades?.pizza || 1);
+                const buff = Date.now() < tripleBuffUntil ? 3 : 1;
+                return lv * buff;
+            }
+
+            function renderShopModal() {
+                const items = [
+                    { key: 'click', label: '터치 파워', desc: '터치당 횟수 증가', maxLv: 10 },
+                    { key: 'pizza', label: '피자 획득량', desc: '터치당 피자 획득 증가', maxLv: 10 },
+                    { key: 'cps', label: '자동 클릭', desc: '초당 자동 횟수/피자 증가', maxLv: 10 }
+                ];
+                const html = `
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-slate-900/80 border border-amber-300/30">
+                            <span class="text-slate-300 font-bold">보유 피자</span>
+                            <span class="font-black text-amber-300">🍕 ${state.pizza.toLocaleString()}</span>
+                        </div>
+                        ${items.map(it => {
+                            const lv = Number(state.upgrades?.[it.key] || 0);
+                            const isMax = lv >= it.maxLv;
+                            const cost = getUpgradeCost(it.key);
+                            return `
+                                <div class="p-3.5 rounded-2xl aero-glass border border-cyan-300/30 flex items-center justify-between gap-3">
+                                    <div>
+                                        <div class="font-black text-cyan-100">${it.label} <span class="text-xs text-amber-300">Lv.${lv}/${it.maxLv}</span></div>
+                                        <div class="text-xs text-slate-300">${it.desc}</div>
+                                    </div>
+                                    <button data-upg="${it.key}" ${isMax ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl font-black text-xs shrink-0 active:scale-95 ${isMax ? 'bg-slate-700 text-slate-400' : 'bg-amber-400 text-slate-950'}">
+                                        ${isMax ? 'MAX' : `🍕 ${cost}`}
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                openModal('🛒 업그레이드 상점', html);
+                modalBody.querySelectorAll('[data-upg]').forEach(btn => {
+                    btn.onclick = () => {
+                        const key = btn.getAttribute('data-upg');
+                        const lv = Number(state.upgrades?.[key] || 0);
+                        if (lv >= 10) return;
+                        const cost = getUpgradeCost(key);
+                        if (state.pizza < cost) return showToast('피자가 부족합니다!');
+                        state.pizza -= cost;
+                        state.upgrades[key] = lv + 1;
+                        playPopSound();
+                        renderHUD();
+                        saveAll();
+                        renderShopModal();
+                    };
+                });
+            }
+            document.getElementById('btn-open-shop').addEventListener('click', renderShopModal);
+
+            function unlockSingleGachaItem(entry) {
+                if (entry.type === 'title') {
+                    if (!state.unlockedTitles.includes(entry.value)) state.unlockedTitles.push(entry.value);
+                    if (!state.activeTitles.includes(entry.value)) state.activeTitles.push(entry.value);
+                } else if (entry.type === 'color') {
+                    if (!state.unlockedColors.includes(entry.value)) state.unlockedColors.push(entry.value);
+                } else if (entry.type === 'border') {
+                    if (!state.unlockedBorders.includes(entry.value)) state.unlockedBorders.push(entry.value);
+                } else if (entry.type === 'fontSize') {
+                    if (!state.unlockedFontSizes.includes(entry.value)) state.unlockedFontSizes.push(entry.value);
+                } else if (entry.type === 'mottoColor') {
+                    if (!state.unlockedMottoColors.includes(entry.value)) state.unlockedMottoColors.push(entry.value);
+                } else if (entry.type === 'mottoBorder') {
+                    if (!state.unlockedMottoBorders.includes(entry.value)) state.unlockedMottoBorders.push(entry.value);
+                }
+                state.dex[entry.key] = (state.dex[entry.key] || 0) + 1;
+            }
+
+            function rollSingleCapsule(poolType) {
+                state.gachaCount = (state.gachaCount || 0) + 1;
+                state.pityCounter = (state.pityCounter || 0) + 1;
+                const forceRare = state.pityCounter >= 15;
+                if (forceRare) state.pityCounter = 0;
+
+                const effectivePool = poolType || (Math.floor(Math.random() * 4) + 1);
+                const roll = Math.random();
+                let entry;
+                if (effectivePool === 1) {
+                    const isRare = forceRare || roll < 0.22;
+                    if (isRare) {
+                        const t = RARE_TITLES[Math.floor(Math.random() * RARE_TITLES.length)];
+                        entry = { key: `title_${t}`, type: 'title', value: t, label: `타이틀: ${t}`, rare: true };
+                    } else {
+                        const t = NORMAL_TITLES[Math.floor(Math.random() * NORMAL_TITLES.length)];
+                        entry = { key: `title_${t}`, type: 'title', value: t, label: `타이틀: ${t}`, rare: false };
+                    }
+                } else if (effectivePool === 2) {
+                    const isRainbow = forceRare || roll < 0.14;
+                    const pool = isRainbow ? COLORS.filter(c => c.id === 'rainbow') : COLORS.filter(c => c.id !== 'rainbow');
+                    const c = pool[Math.floor(Math.random() * pool.length)];
+                    const isScore = Math.random() < 0.5;
+                    entry = isScore
+                        ? { key: `color_${c.id}`, type: 'color', value: c.id, label: `횟수색상: ${c.label}`, rare: !!c.rare }
+                        : { key: `mottoColor_${c.id}`, type: 'mottoColor', value: c.id, label: `닉네임색상: ${c.label}`, rare: !!c.rare };
+                } else if (effectivePool === 3) {
+                    const isRainbow = forceRare || roll < 0.14;
+                    const pool = isRainbow ? COLORS.filter(c => c.id === 'rainbow') : COLORS.filter(c => c.id !== 'rainbow');
+                    const c = pool[Math.floor(Math.random() * pool.length)];
+                    const isScore = Math.random() < 0.5;
+                    entry = isScore
+                        ? { key: `border_${c.id}`, type: 'border', value: c.id, label: `횟수테두리: ${c.label}`, rare: !!c.rare }
+                        : { key: `mottoBorder_${c.id}`, type: 'mottoBorder', value: c.id, label: `닉네임테두리: ${c.label}`, rare: !!c.rare };
+                } else {
+                    const fs = FONT_SIZES[Math.floor(Math.random() * FONT_SIZES.length)];
+                    entry = { key: `font_${fs}`, type: 'fontSize', value: fs, label: `폰트사이즈: ${fs}px`, rare: false };
+                }
+                unlockSingleGachaItem(entry);
+                return entry;
+            }
+
+            function showGachaResults(results) {
+                const sparks = ['✦', '⚡', '★', '💎', '✧', '👑'];
+                gachaResultGrid.innerHTML = results.map((r, idx) => {
+                    const sparkCount = r.rare ? sparks.length : 3;
+                    const sparkHtml = sparks.slice(0, sparkCount).map((sym, sIdx) => {
+                        const angle = (sIdx / sparkCount) * Math.PI * 2;
+                        const dist = r.rare ? 58 : 34;
+                        const tx = Math.round(Math.cos(angle) * dist) + 'px';
+                        const ty = Math.round(Math.sin(angle) * dist) + 'px';
+                        return `<span class="capsule-spark ${r.rare ? 'text-amber-300 text-sm drop-shadow-[0_0_8px_rgba(250,204,21,1)]' : 'text-cyan-200'}" style="--tx:${tx};--ty:${ty};animation-delay:${idx * 110 + 240}ms">${sym}</span>`;
+                    }).join('');
+
+                    return `
+                        <div class="relative rounded-2xl p-3.5 border ${r.rare ? 'rare-card border-amber-300' : 'aero-glass border-cyan-300/35'} capsule-eject overflow-visible" style="animation-delay:${idx * 110}ms">
+                            ${r.rare ? '<div class="rare-halo-ring"></div>' : ''}
+                            <div class="relative z-10 overflow-hidden rounded-xl">
+                                <div class="capsule-scan-beam"></div>
+                                <div class="capsule-shockwave"></div>
+                                ${sparkHtml}
+                                <div class="relative h-12 flex items-center justify-center mb-1.5">
+                                    <div class="capsule-open-top absolute w-11 h-5.5 rounded-t-full ${r.rare ? 'bg-gradient-to-r from-amber-300 via-yellow-100 to-fuchsia-400 shadow-[0_0_14px_rgba(250,204,21,0.95)]' : 'bg-gradient-to-r from-cyan-300 to-sky-400'} border border-white/75" style="top:4px;animation-delay:${idx * 110 + 180}ms"></div>
+                                    <div class="capsule-open-bottom absolute w-11 h-5.5 rounded-b-full ${r.rare ? 'bg-gradient-to-r from-fuchsia-500 via-amber-300 to-cyan-300 shadow-[0_0_14px_rgba(232,121,249,0.95)]' : 'bg-white/90'} border border-white/60" style="bottom:4px;animation-delay:${idx * 110 + 180}ms"></div>
+                                    <div class="capsule-item-reveal text-2xl ${r.rare ? 'drop-shadow-[0_0_14px_rgba(250,204,21,1)]' : ''}" style="animation-delay:${idx * 110 + 360}ms">${r.rare ? '👑' : '💊'}</div>
+                                </div>
+                                <div class="capsule-item-reveal text-center space-y-0.5" style="animation-delay:${idx * 110 + 400}ms">
+                                    <div class="text-xs font-black ${r.rare ? 'text-amber-200 drop-shadow-[0_0_8px_rgba(232,121,249,0.95)]' : 'text-cyan-100'}">${r.label}</div>
+                                    <div class="text-[10px] font-bold ${r.rare ? 'text-fuchsia-200' : 'text-slate-300'}">${r.rare ? '✦ HYPER GOLD NEON RARE ✦' : '캡슐 오픈 완료'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                gachaResultPopup.classList.remove('hidden');
+            }
+            gachaResultPopup.addEventListener('click', () => gachaResultPopup.classList.add('hidden'));
+
+            function triggerMachinePullAnimation(results) {
+                const machine = document.getElementById('gacha-machine-unit');
+                const knob = document.getElementById('gacha-machine-knob');
+                if (machine) {
+                    machine.classList.remove('capsule-machine-shake');
+                    void machine.offsetWidth;
+                    machine.classList.add('capsule-machine-shake');
+                }
+                if (knob) {
+                    knob.classList.remove('capsule-knob-spin');
+                    void knob.offsetWidth;
+                    knob.classList.add('capsule-knob-spin');
+                }
+                recordGachaHistory(results);
+                setTimeout(() => showGachaResults(results), 340);
+            }
+
+            const GACHA_HISTORY_KEY = 'bumgu_clicker_gacha_history_v1';
+            let gachaHistory = [];
+            try {
+                const rawHist = safeGet(GACHA_HISTORY_KEY);
+                if (rawHist) gachaHistory = JSON.parse(rawHist) || [];
+            } catch (e) {
+                gachaHistory = [];
+            }
+
+            function recordGachaHistory(results) {
+                if (!Array.isArray(results) || !results.length) return;
+                const now = new Date();
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                const entries = results.map(r => ({
+                    label: r.label,
+                    rare: !!r.rare,
+                    time: timeStr
+                }));
+                gachaHistory = [...entries, ...gachaHistory].slice(0, 60);
+                safeSet(GACHA_HISTORY_KEY, JSON.stringify(gachaHistory));
+                const historyList = document.getElementById('gacha-history-list');
+                if (historyList) renderGachaHistoryList(historyList);
+            }
+
+            function renderGachaHistoryList(container) {
+                if (!container) return;
+                if (!gachaHistory.length) {
+                    container.innerHTML = `<div class="text-center text-xs text-slate-400 py-4">아직 뽑기 기록이 없습니다.</div>`;
+                    return;
+                }
+                container.innerHTML = gachaHistory.map(item => `
+                    <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border ${item.rare ? 'bg-amber-400/15 border-amber-300/45 text-amber-200' : 'bg-slate-900/80 border-white/10 text-slate-200'} text-xs">
+                        <span class="truncate font-bold">${item.rare ? '👑 ' : '💊 '}${item.label}</span>
+                        <span class="text-[10px] text-slate-400 shrink-0">${item.time}</span>
+                    </div>
+                `).join('');
+            }
+
+            function renderGachaModal() {
+                openModal('💊 범구의 전인격적 캡슐머신', `
+                    <div id="gacha-machine-unit" class="gacha-cabinet rounded-3xl p-4 space-y-3.5 text-sm">
+                        <div class="gacha-glass-dome rounded-3xl p-4 border border-white/40 relative overflow-hidden">
+                            <div class="flex items-center justify-center gap-3 py-1">
+                                <span class="text-2xl dome-capsule-bob text-amber-300 drop-shadow-[0_0_10px_rgba(250,204,21,0.9)]" style="animation-delay:0s">💊</span>
+                                <span class="text-3xl dome-capsule-bob text-fuchsia-300 drop-shadow-[0_0_12px_rgba(232,121,249,0.95)]" style="animation-delay:0.35s">👑</span>
+                                <span class="text-2xl dome-capsule-bob text-cyan-200 drop-shadow-[0_0_10px_rgba(34,211,238,0.9)]" style="animation-delay:0.7s">🫧</span>
+                                <span class="text-3xl dome-capsule-bob text-amber-200 drop-shadow-[0_0_12px_rgba(250,204,21,0.95)]" style="animation-delay:1.05s">💊</span>
+                                <span class="text-2xl dome-capsule-bob text-lime-300 drop-shadow-[0_0_10px_rgba(163,230,53,0.9)]" style="animation-delay:1.4s">✦</span>
+                            </div>
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-cyan-100/90 font-bold">
+                                <span>🍕 보유 피자: <b class="text-amber-300">${state.pizza.toLocaleString()}</b></span>
+                                <span>🎟️ 티켓: <b class="text-fuchsia-300">${state.tickets || 0}</b></span>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-cyan-300/35 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="font-black text-cyan-100">통합 캡슐 뽑기</div>
+                                    <div class="text-[11px] text-slate-300 mt-0.5">타이틀 · 색상 · 테두리 · 폰트사이즈가 한 뽑기에서 모두 등장합니다.</div>
+                                </div>
+                                <div id="gacha-machine-knob" class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 via-fuchsia-400 to-cyan-300 border-2 border-white/85 shadow-lg flex items-center justify-center text-slate-950 font-black text-sm shrink-0">✚</div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button data-pay="pizza" data-cnt="1" class="py-2.5 rounded-xl bg-cyan-300 text-slate-950 font-black text-xs active:scale-95">🍕 피자 1회 (100)</button>
+                                <button data-pay="pizza" data-cnt="5" class="py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-fuchsia-400 text-slate-950 font-black text-xs active:scale-95">🍕 피자 5회 (500)</button>
+                                <button data-pay="ticket" data-cnt="1" class="py-2.5 rounded-xl bg-fuchsia-300 text-slate-950 font-black text-xs active:scale-95">🎟️ 티켓 1회 (1)</button>
+                                <button data-pay="ticket" data-cnt="5" class="py-2.5 rounded-xl bg-gradient-to-r from-pink-300 to-cyan-300 text-slate-950 font-black text-xs active:scale-95">🎟️ 티켓 5회 (5)</button>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-cyan-300/35 space-y-2.5">
+                            <div class="flex items-center gap-2">
+                                <button id="gacha-tab-rates" type="button" class="flex-1 py-1.5 rounded-xl bg-cyan-300 text-slate-950 font-black text-xs active:scale-95">📊 확률</button>
+                                <button id="gacha-tab-history" type="button" class="flex-1 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-white/15 font-black text-xs active:scale-95">📜 기록 (${gachaHistory.length})</button>
+                            </div>
+                            <div id="gacha-panel-rates" class="space-y-1.5 text-xs">
+                                <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/10">
+                                    <span class="font-bold text-cyan-200">🏷️ 타이틀 (일반 / 레어)</span>
+                                    <span class="text-slate-200 font-semibold">25% <span class="text-[11px] text-amber-300">(레어 22% · 15뽑 천장)</span></span>
+                                </div>
+                                <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/10">
+                                    <span class="font-bold text-fuchsia-200">🎨 색상 (횟수·닉네임 / 무지개·커스텀)</span>
+                                    <span class="text-slate-200 font-semibold">25% <span class="text-[11px] text-fuchsia-300">(무지개 14%)</span></span>
+                                </div>
+                                <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/10">
+                                    <span class="font-bold text-amber-200">🖼️ 테두리 (횟수·닉네임 / 무지개·커스텀)</span>
+                                    <span class="text-slate-200 font-semibold">25% <span class="text-[11px] text-fuchsia-300">(무지개 14%)</span></span>
+                                </div>
+                                <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/10">
+                                    <span class="font-bold text-emerald-200">🔠 폰트사이즈 (50px~250px)</span>
+                                    <span class="text-slate-200 font-semibold">25% <span class="text-[11px] text-slate-400">(레어 없음)</span></span>
+                                </div>
+                            </div>
+                            <div id="gacha-panel-history" class="hidden space-y-2">
+                                <div id="gacha-history-list" class="max-h-40 overflow-y-auto space-y-1.5 pr-0.5"></div>
+                                <div class="flex justify-end">
+                                    <button id="btn-clear-gacha-history" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-white/10">기록 비우기</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `);
+
+                const tabRates = document.getElementById('gacha-tab-rates');
+                const tabHistory = document.getElementById('gacha-tab-history');
+                const panelRates = document.getElementById('gacha-panel-rates');
+                const panelHistory = document.getElementById('gacha-panel-history');
+                const historyList = document.getElementById('gacha-history-list');
+                renderGachaHistoryList(historyList);
+
+                const setTab = (mode) => {
+                    const isRates = mode === 'rates';
+                    panelRates.classList.toggle('hidden', !isRates);
+                    panelHistory.classList.toggle('hidden', isRates);
+                    tabRates.className = `flex-1 py-1.5 rounded-xl font-black text-xs active:scale-95 ${isRates ? 'bg-cyan-300 text-slate-950' : 'bg-slate-800 text-slate-200 border border-white/15'}`;
+                    tabHistory.className = `flex-1 py-1.5 rounded-xl font-black text-xs active:scale-95 ${!isRates ? 'bg-fuchsia-300 text-slate-950' : 'bg-slate-800 text-slate-200 border border-white/15'}`;
+                };
+                tabRates.onclick = () => setTab('rates');
+                tabHistory.onclick = () => setTab('history');
+
+                const clearHistBtn = document.getElementById('btn-clear-gacha-history');
+                if (clearHistBtn) {
+                    clearHistBtn.onclick = () => {
+                        gachaHistory = [];
+                        safeSet(GACHA_HISTORY_KEY, '[]');
+                        renderGachaHistoryList(document.getElementById('gacha-history-list'));
+                        tabHistory.textContent = '📜 기록 (0)';
+                    };
+                }
+
+                modalBody.querySelectorAll('[data-pay]').forEach(btn => {
+                    btn.onclick = () => {
+                        const pay = btn.getAttribute('data-pay');
+                        const cnt = Number(btn.getAttribute('data-cnt'));
+                        if (pay === 'pizza') {
+                            const cost = 100 * cnt;
+                            if (state.pizza < cost) return showToast('피자가 부족합니다!');
+                            state.pizza -= cost;
+                        } else {
+                            const cost = cnt;
+                            if ((state.tickets || 0) < cost) return showToast('티켓이 부족합니다!');
+                            state.tickets -= cost;
+                        }
+                        const res = [];
+                        for (let i = 0; i < cnt; i++) {
+                            const randomPool = Math.floor(Math.random() * 4) + 1;
+                            res.push(rollSingleCapsule(randomPool));
+                        }
+                        playPopSound();
+                        renderHUD();
+                        saveAll();
+                        triggerMachinePullAnimation(res);
+                        const updatedTabHistory = document.getElementById('gacha-tab-history');
+                        if (updatedTabHistory) updatedTabHistory.textContent = `📜 기록 (${gachaHistory.length})`;
+                    };
+                });
+            }
+            document.getElementById('btn-open-gacha').addEventListener('click', renderGachaModal);
+
+            function renderEquipModal() {
+                const eq = state.equipped;
+                const colorOptions = (list, selected) => list.map(id => {
+                    const c = COLORS.find(x => x.id === id);
+                    const label = c ? c.label : id;
+                    return `<option value="${id}" ${selected === id ? 'selected' : ''}>${label}</option>`;
+                }).join('');
+
+                openModal('🎒 내 아이템', `
+                    <div class="space-y-4 text-sm">
+                        <div class="p-3.5 rounded-2xl aero-glass border border-cyan-300/35 space-y-2.5">
+                            <div class="font-black text-cyan-100">🔢 횟수 색상 & 테두리</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="eq-score-color" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15">${colorOptions(state.unlockedColors, eq.scoreColor)}</select>
+                                <select id="eq-score-border" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
+                                    <option value="none" ${eq.scoreBorder === 'none' ? 'selected' : ''}>없음</option>
+                                    ${colorOptions(state.unlockedBorders.filter(b => b !== 'none'), eq.scoreBorder)}
+                                </select>
+                            </div>
+                            <div id="custom-score-picker" class="${(eq.scoreColor === 'custom' || eq.scoreBorder === 'custom') ? '' : 'hidden'} grid grid-cols-2 gap-2 pt-1">
+                                <label class="flex items-center gap-2 text-xs">색상 <input id="eq-custom-color" type="color" value="${normalizeHex(eq.customColor, '#38bdf8')}" class="w-8 h-8 rounded bg-transparent cursor-pointer" /><input id="eq-custom-color-hex" type="text" value="${normalizeHex(eq.customColor, '#38bdf8')}" class="flex-1 px-2 py-1 rounded bg-slate-950 border border-white/15" /></label>
+                                <label class="flex items-center gap-2 text-xs">테두리 <input id="eq-custom-border" type="color" value="${normalizeHex(eq.customBorder, '#38bdf8')}" class="w-8 h-8 rounded bg-transparent cursor-pointer" /><input id="eq-custom-border-hex" type="text" value="${normalizeHex(eq.customBorder, '#38bdf8')}" class="flex-1 px-2 py-1 rounded bg-slate-950 border border-white/15" /></label>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl aero-glass border border-fuchsia-300/35 space-y-2.5">
+                            <div class="font-black text-fuchsia-100">💬 닉네임, 문구 색상&테두리</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="eq-motto-color" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15">${colorOptions(state.unlockedMottoColors, eq.mottoColor)}</select>
+                                <select id="eq-motto-border" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
+                                    <option value="none" ${eq.mottoBorder === 'none' ? 'selected' : ''}>없음</option>
+                                    ${colorOptions(state.unlockedMottoBorders.filter(b => b !== 'none'), eq.mottoBorder)}
+                                </select>
+                            </div>
+                            <div class="pt-1 space-y-1.5">
+                                <div class="text-xs font-bold text-cyan-200">✏️ 문구 전용 색상</div>
+                                <select id="eq-motto-text-color" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15">${colorOptions(state.unlockedMottoColors, eq.mottoTextColor || eq.mottoColor || 'white')}</select>
+                                <div id="custom-motto-text-picker" class="${(eq.mottoTextColor === 'custom') ? '' : 'hidden'} pt-1">
+                                    <label class="flex items-center gap-2 text-xs">문구색 <input id="eq-motto-text-custom-color" type="color" value="${normalizeHex(eq.mottoTextCustomColor || eq.mottoCustomColor, '#38bdf8')}" class="w-8 h-8 rounded bg-transparent cursor-pointer" /><input id="eq-motto-text-custom-color-hex" type="text" value="${normalizeHex(eq.mottoTextCustomColor || eq.mottoCustomColor, '#38bdf8')}" class="flex-1 px-2 py-1 rounded bg-slate-950 border border-white/15" /></label>
+                                </div>
+                            </div>
+                            <div id="custom-motto-picker" class="${(eq.mottoColor === 'custom' || eq.mottoBorder === 'custom') ? '' : 'hidden'} grid grid-cols-2 gap-2 pt-1">
+                                <label class="flex items-center gap-2 text-xs">닉네임색 <input id="eq-motto-custom-color" type="color" value="${normalizeHex(eq.mottoCustomColor, '#38bdf8')}" class="w-8 h-8 rounded bg-transparent cursor-pointer" /><input id="eq-motto-custom-color-hex" type="text" value="${normalizeHex(eq.mottoCustomColor, '#38bdf8')}" class="flex-1 px-2 py-1 rounded bg-slate-950 border border-white/15" /></label>
+                                <label class="flex items-center gap-2 text-xs">테두리 <input id="eq-motto-custom-border" type="color" value="${normalizeHex(eq.mottoCustomBorder, '#38bdf8')}" class="w-8 h-8 rounded bg-transparent cursor-pointer" /><input id="eq-motto-custom-border-hex" type="text" value="${normalizeHex(eq.mottoCustomBorder, '#38bdf8')}" class="flex-1 px-2 py-1 rounded bg-slate-950 border border-white/15" /></label>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl aero-glass border border-emerald-300/35 space-y-2">
+                            <div class="font-black text-emerald-100">🔠 타이틀 폰트 크기 & 색상</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="eq-font-size" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
+                                    ${state.unlockedFontSizes.map(fs => `<option value="${fs}" ${Number(eq.titleFontSize) === Number(fs) ? 'selected' : ''}>${fs}px</option>`).join('')}
+                                </select>
+                                <select id="eq-title-color" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15">${colorOptions(state.unlockedColors, eq.titleColor || 'white')}</select>
+                            </div>
+                            <div id="custom-title-picker" class="${eq.titleColor === 'custom' ? '' : 'hidden'} pt-1">
+                                <label class="flex items-center gap-2 text-xs">타이틀색 <input id="eq-title-custom-color" type="color" value="${normalizeHex(eq.titleCustomColor, '#ffffff')}" class="w-8 h-8 rounded bg-transparent cursor-pointer" /><input id="eq-title-custom-color-hex" type="text" value="${normalizeHex(eq.titleCustomColor, '#ffffff')}" class="flex-1 px-2 py-1 rounded bg-slate-950 border border-white/15" /></label>
+                            </div>
+                        </div>
+
+                        <button id="btn-apply-equip" class="w-full py-3 rounded-2xl bg-cyan-300 text-slate-950 font-black active:scale-95">착용 적용</button>
+                    </div>
+                `);
+
+                const sc = document.getElementById('eq-score-color');
+                const sb = document.getElementById('eq-score-border');
+                const mc = document.getElementById('eq-motto-color');
+                const mb = document.getElementById('eq-motto-border');
+                const mtc = document.getElementById('eq-motto-text-color');
+                const tc = document.getElementById('eq-title-color');
+                const picker = document.getElementById('custom-score-picker');
+                const mottoPicker = document.getElementById('custom-motto-picker');
+                const mottoTextPicker = document.getElementById('custom-motto-text-picker');
+                const titlePicker = document.getElementById('custom-title-picker');
+
+                const bindColorSync = (colorElId, hexElId) => {
+                    const col = document.getElementById(colorElId);
+                    const hex = document.getElementById(hexElId);
+                    if (!col || !hex) return;
+                    col.oninput = () => { hex.value = col.value; };
+                    hex.oninput = () => {
+                        const norm = normalizeHex(hex.value, '');
+                        if (norm) col.value = norm;
+                    };
+                };
+                bindColorSync('eq-custom-color', 'eq-custom-color-hex');
+                bindColorSync('eq-custom-border', 'eq-custom-border-hex');
+                bindColorSync('eq-motto-custom-color', 'eq-motto-custom-color-hex');
+                bindColorSync('eq-motto-custom-border', 'eq-motto-custom-border-hex');
+                bindColorSync('eq-motto-text-custom-color', 'eq-motto-text-custom-color-hex');
+                bindColorSync('eq-title-custom-color', 'eq-title-custom-color-hex');
+
+                const syncPicker = () => {
+                    picker.classList.toggle('hidden', !(sc.value === 'custom' || sb.value === 'custom'));
+                    mottoPicker.classList.toggle('hidden', !(mc.value === 'custom' || mb.value === 'custom'));
+                    if (mottoTextPicker && mtc) mottoTextPicker.classList.toggle('hidden', mtc.value !== 'custom');
+                    titlePicker.classList.toggle('hidden', tc.value !== 'custom');
+                };
+                sc.onchange = syncPicker;
+                sb.onchange = syncPicker;
+                mc.onchange = syncPicker;
+                mb.onchange = syncPicker;
+                if (mtc) mtc.onchange = syncPicker;
+                tc.onchange = syncPicker;
+
+                document.getElementById('btn-apply-equip').onclick = () => {
+                    eq.scoreColor = sc.value;
+                    eq.scoreBorder = sb.value;
+                    eq.mottoColor = mc.value;
+                    eq.mottoBorder = mb.value;
+                    if (mtc) eq.mottoTextColor = mtc.value;
+                    eq.titleFontSize = Number(document.getElementById('eq-font-size').value) || 50;
+                    eq.titleColor = tc.value;
+                    const cHex = document.getElementById('eq-custom-color-hex');
+                    const bHex = document.getElementById('eq-custom-border-hex');
+                    const mcHex = document.getElementById('eq-motto-custom-color-hex');
+                    const mbHex = document.getElementById('eq-motto-custom-border-hex');
+                    const mtcHex = document.getElementById('eq-motto-text-custom-color-hex');
+                    const tcHex = document.getElementById('eq-title-custom-color-hex');
+                    if (cHex) eq.customColor = normalizeHex(cHex.value, eq.customColor);
+                    if (bHex) eq.customBorder = normalizeHex(bHex.value, eq.customBorder);
+                    if (mcHex) eq.mottoCustomColor = normalizeHex(mcHex.value, eq.mottoCustomColor);
+                    if (mbHex) eq.mottoCustomBorder = normalizeHex(mbHex.value, eq.mottoCustomBorder);
+                    if (mtcHex) eq.mottoTextCustomColor = normalizeHex(mtcHex.value, eq.mottoTextCustomColor || eq.mottoCustomColor);
+                    if (tcHex) eq.titleCustomColor = normalizeHex(tcHex.value, eq.titleCustomColor);
+                    renderHUD();
+                    saveAll();
+                    showToast('내 아이템이 적용되었습니다!');
+                };
+            }
+            document.getElementById('btn-open-equip').addEventListener('click', renderEquipModal);
+
+            function renderMissionsModal() {
+                const ms = state.missionStats;
+                const missions = [
+                    { id: 'm_daily_100', title: '일일 터치 100회', cur: ms.dailyTouches || 0, goal: 100, rewardPizza: 120 },
+                    { id: 'm_weekly_500', title: '주간 터치 500회', cur: ms.weeklyTouches || 0, goal: 500, rewardPizza: 400 },
+                    { id: 'm_battle_1', title: '배틀 1회 참여', cur: ms.battlePlays || 0, goal: 1, rewardPizza: 150 }
+                ];
+                openModal('🎯 미션', `
+                    <div class="space-y-2.5 text-sm">
+                        ${missions.map(m => {
+                            const done = m.cur >= m.goal;
+                            const claimed = !!ms.claimed?.[m.id];
+                            return `
+                                <div class="p-3.5 rounded-2xl aero-glass border border-emerald-300/30 flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="font-black text-emerald-100">${m.title}</div>
+                                        <div class="text-xs text-slate-300">${Math.min(m.cur, m.goal)} / ${m.goal} · 보상 🍕 ${m.rewardPizza}</div>
+                                    </div>
+                                    <button data-mission="${m.id}" ${(!done || claimed) ? 'disabled' : ''} class="px-3 py-2 rounded-xl font-black text-xs ${claimed ? 'bg-slate-700 text-slate-400' : (done ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-500')}">
+                                        ${claimed ? '수령완료' : (done ? '받기' : '진행중')}
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `);
+                modalBody.querySelectorAll('[data-mission]').forEach(btn => {
+                    btn.onclick = () => {
+                        const id = btn.getAttribute('data-mission');
+                        const m = missions.find(x => x.id === id);
+                        if (!m || ms.claimed[id] || m.cur < m.goal) return;
+                        ms.claimed[id] = true;
+                        state.pizza += m.rewardPizza;
+                        playPopSound();
+                        renderHUD();
+                        saveAll();
+                        renderMissionsModal();
+                    };
+                });
+            }
+            document.getElementById('btn-open-missions').addEventListener('click', renderMissionsModal);
+
+            function renderDexModal() {
+                const allTitles = [...BASE_TITLES, ...NORMAL_TITLES, ...RARE_TITLES];
+                const unlockedSet = new Set(state.unlockedTitles || []);
+                openModal('📖 도감', `
+                    <div class="space-y-3 text-sm">
+                        <div class="text-xs text-cyan-200 font-bold">타이틀 수집: ${unlockedSet.size} / ${allTitles.length}</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            ${allTitles.map(t => {
+                                const has = unlockedSet.has(t);
+                                const isRare = RARE_TITLES.includes(t);
+                                return `
+                                    <div class="p-2.5 rounded-2xl border ${has ? (isRare ? 'rare-card border-amber-300' : 'aero-glass border-cyan-300/35') : 'bg-slate-900/70 border-white/10 opacity-60'}">
+                                        <div class="font-black text-xs truncate">${has ? t : '???'}</div>
+                                        <div class="text-[10px] text-slate-300">${isRare ? '레어' : '일반'} · ${has ? '보유중' : '미획득'}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `);
+            }
+            document.getElementById('btn-open-dex').addEventListener('click', renderDexModal);
+
+            const COUPON_REWARDS = {
+                '김범구라드아서웨이': { pizza: 6700, tickets: 0, msg: '6,700 피자가 지급되었습니다.' },
+                '고영웅타디시': {
+                    pizza: 0,
+                    tickets: 0,
+                    unlockAllColorsAndTitles: true,
+                    msg: '모든 색상과 타이틀이 해금되었습니다.'
+                }
+            };
+
+            function startBotBattle() {
+                closeModal();
+                isBattleActive = true;
+                battleScore = 0;
+                battleEndAt = Date.now() + 15000;
+                state.missionStats.battlePlays = (state.missionStats.battlePlays || 0) + 1;
+                battlePlayers = [
+                    { name: state.name || '플레이어', score: 0, isMe: true },
+                    { name: '봇_범구', score: 0, isMe: false },
+                    { name: '봇_터키시앙고라', score: 0, isMe: false }
+                ];
+                battleHud.classList.remove('hidden');
+                renderBattleHud();
+                saveAll();
+
+                clearInterval(botInterval);
+                clearInterval(battleInterval);
+                botInterval = setInterval(() => {
+                    if (!isBattleActive) return;
+                    battlePlayers.forEach(p => {
+                        if (!p.isMe) p.score += Math.floor(Math.random() * 4) + 1;
+                    });
+                    renderBattleHud();
+                }, 450);
+
+                battleInterval = setInterval(() => {
+                    const left = Math.max(0, (battleEndAt - Date.now()) / 1000);
+                    battleTimerEl.textContent = `${left.toFixed(1)}s`;
+                    if (left <= 0) {
+                        clearInterval(battleInterval);
+                        clearInterval(botInterval);
+                        isBattleActive = false;
+                        battleHud.classList.add('hidden');
+                        const sorted = [...battlePlayers].sort((a, b) => b.score - a.score);
+                        if (sorted[0]?.isMe) {
+                            state.missionStats.battleWins = (state.missionStats.battleWins || 0) + 1;
+                            state.pizza += 200;
+                            state.tickets = (state.tickets || 0) + 1;
+                        }
+                        saveAll();
+                        renderHUD();
+                        battleResultList.innerHTML = sorted.map((p, i) => `
+                            <div class="flex items-center justify-between px-3 py-2 rounded-xl ${p.isMe ? 'bg-amber-400/20 text-amber-200 font-black' : 'bg-slate-800/80 text-slate-200'}">
+                                <span>${i + 1}. ${p.name}</span>
+                                <span>${p.score}회</span>
+                            </div>
+                        `).join('');
+                        battleResultModal.classList.remove('hidden');
+                    }
+                }, 100);
+            }
+
+            document.getElementById('btn-battle-result-exit').addEventListener('click', () => {
+                battleResultModal.classList.add('hidden');
+            });
+
+            function ensureLobbyChannel(code) {
+                if (lobbyChannel) {
+                    try { lobbyChannel.close(); } catch (e) {}
+                }
+                if (typeof BroadcastChannel !== 'undefined') {
+                    lobbyChannel = new BroadcastChannel(`bumgu_lobby_${code}`);
+                    lobbyChannel.onmessage = (ev) => {
+                        const msg = ev.data;
+                        if (!msg || !lobbyState || lobbyState.code !== code) return;
+                        if (msg.type === 'join' || msg.type === 'ready' || msg.type === 'sync') {
+                            const existing = lobbyState.members.find(m => m.id === msg.member.id);
+                            if (existing) Object.assign(existing, msg.member);
+                            else if (lobbyState.members.length < 6) lobbyState.members.push(msg.member);
+                            if (modalTitle.textContent === '⚔️ 배틀') renderBattleModal();
+                        } else if (msg.type === 'start') {
+                            startBotBattle();
+                        }
+                    };
+                }
+            }
+
+            function renderBattleModal() {
+                const myId = state.name || '플레이어';
+                const inLobby = !!lobbyState;
+                openModal('⚔️ 배틀', `
+                    <div class="space-y-4 text-sm">
+                        <div class="p-3.5 rounded-2xl aero-glass border border-rose-300/35 space-y-2.5">
+                            <div class="font-black text-rose-200">👥 친구 대기실</div>
+                            <div class="text-xs text-slate-300">초대코드로 같은 브라우저 탭/창의 친구들과 대기실을 공유할 수 있습니다.</div>
+                            ${!inLobby ? `
+                                <div class="flex gap-2">
+                                    <button id="btn-create-lobby" class="flex-1 py-2.5 rounded-xl bg-cyan-300 text-slate-950 font-black text-xs active:scale-95">방 만들기</button>
+                                    <input id="lobby-code-input" type="text" maxlength="8" placeholder="초대코드 입력" class="w-28 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs uppercase outline-none" />
+                                    <button id="btn-join-lobby" class="px-3.5 py-2.5 rounded-xl bg-fuchsia-300 text-slate-950 font-black text-xs active:scale-95">참가</button>
+                                </div>
+                            ` : `
+                                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 border border-cyan-300/30">
+                                    <span class="text-xs font-bold text-cyan-200">초대코드: <b class="tracking-widest">${lobbyState.code}</b></span>
+                                    <button id="btn-copy-lobby-code" class="px-2.5 py-1 rounded-lg bg-cyan-300 text-slate-950 font-black text-[11px]">복사</button>
+                                </div>
+                                <div class="space-y-1.5">
+                                    ${lobbyState.members.map(m => `
+                                        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-900/80 text-xs">
+                                            <span class="font-bold">${m.name}</span>
+                                            <span class="${m.ready ? 'text-emerald-300 font-black' : 'text-slate-400'}">${m.ready ? '준비 완료' : '대기 중'}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div class="flex gap-2">
+                                    <button id="btn-toggle-ready" class="flex-1 py-2 rounded-xl bg-slate-800 border border-white/20 text-xs font-bold">준비 토글</button>
+                                    <button id="btn-start-lobby-battle" class="flex-1 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">대기실 시작</button>
+                                    <button id="btn-leave-lobby" class="px-3 py-2 rounded-xl bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold">나가기</button>
+                                </div>
+                            `}
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl aero-glass border border-amber-300/35 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="font-black text-amber-200">🤖 봇 연습 배틀</div>
+                                <div class="text-xs text-slate-300">15초 동안 봇과 터치 대결 (우승 시 🍕200 + 🎟️1)</div>
+                            </div>
+                            <button id="btn-start-bot-battle" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 active:scale-95">봇과 시작</button>
+                        </div>
+                    </div>
+                `);
+
+                const createBtn = document.getElementById('btn-create-lobby');
+                if (createBtn) {
+                    createBtn.onclick = () => {
+                        const code = Math.random().toString(36).substring(2, 7).toUpperCase();
+                        lobbyState = { code, members: [{ id: myId, name: myId, ready: true }] };
+                        ensureLobbyChannel(code);
+                        if (lobbyChannel) lobbyChannel.postMessage({ type: 'join', member: lobbyState.members[0] });
+                        renderBattleModal();
+                    };
+                }
+                const joinBtn = document.getElementById('btn-join-lobby');
+                if (joinBtn) {
+                    joinBtn.onclick = () => {
+                        const code = (document.getElementById('lobby-code-input')?.value || '').trim().toUpperCase();
+                        if (!code) return showToast('초대코드를 입력해주세요.');
+                        const me = { id: myId, name: myId, ready: true };
+                        lobbyState = { code, members: [me] };
+                        ensureLobbyChannel(code);
+                        if (lobbyChannel) lobbyChannel.postMessage({ type: 'join', member: me });
+                        renderBattleModal();
+                    };
+                }
+                const copyBtn = document.getElementById('btn-copy-lobby-code');
+                if (copyBtn) {
+                    copyBtn.onclick = () => {
+                        try {
+                            const ta = document.createElement('textarea');
+                            ta.value = lobbyState.code;
+                            document.body.appendChild(ta);
+                            ta.select();
+                            document.execCommand('copy');
+                            ta.remove();
+                            showToast('초대코드가 복사되었습니다!');
+                        } catch (e) {
+                            showToast(lobbyState.code);
+                        }
+                    };
+                }
+                const readyBtn = document.getElementById('btn-toggle-ready');
+                if (readyBtn) {
+                    readyBtn.onclick = () => {
+                        const me = lobbyState.members.find(m => m.id === myId);
+                        if (me) me.ready = !me.ready;
+                        if (lobbyChannel && me) lobbyChannel.postMessage({ type: 'ready', member: me });
+                        renderBattleModal();
+                    };
+                }
+                const startLobbyBtn = document.getElementById('btn-start-lobby-battle');
+                if (startLobbyBtn) {
+                    startLobbyBtn.onclick = () => {
+                        if (lobbyChannel) lobbyChannel.postMessage({ type: 'start' });
+                        startBotBattle();
+                    };
+                }
+                const leaveBtn = document.getElementById('btn-leave-lobby');
+                if (leaveBtn) {
+                    leaveBtn.onclick = () => {
+                        lobbyState = null;
+                        if (lobbyChannel) {
+                            try { lobbyChannel.close(); } catch (e) {}
+                            lobbyChannel = null;
+                        }
+                        renderBattleModal();
+                    };
+                }
+                document.getElementById('btn-start-bot-battle').onclick = startBotBattle;
+            }
+            document.getElementById('btn-open-battle').addEventListener('click', renderBattleModal);
+
+            function renderSettingsModal() {
+                const volPct = Math.round((typeof state.volume === 'number' ? state.volume : 0.7) * 100);
+                openModal('⚙️ 설정', `
+                    <div class="space-y-4 text-sm">
+                        <div class="p-3.5 rounded-2xl aero-glass border border-cyan-300/35 space-y-2.5">
+                            <div class="font-black text-cyan-100">👤 닉네임 & 문구 변경</div>
+                            <div class="flex gap-2">
+                                <input id="set-nickname-input" type="text" maxlength="14" value="${(state.name || '').replace(/"/g, '&quot;')}" placeholder="닉네임" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 outline-none" />
+                                <button id="btn-set-random-nick" type="button" class="px-3 py-2 rounded-xl bg-cyan-300 text-slate-950 font-black text-xs shrink-0 active:scale-95">🎲 랜덤</button>
+                            </div>
+                            <input id="set-motto-input" type="text" maxlength="20" value="${(state.motto || '').replace(/"/g, '&quot;')}" placeholder="한줄 문구" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 outline-none" />
+                            <button id="btn-save-profile" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs active:scale-95">프로필 저장</button>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl aero-glass border border-emerald-300/35 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-black text-emerald-100">🔊 볼륨 조절</span>
+                                <span id="set-volume-label" class="text-xs font-bold text-cyan-200">${volPct}%</span>
+                            </div>
+                            <input id="set-volume-slider" type="range" min="0" max="100" value="${volPct}" class="w-full accent-cyan-300" />
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl aero-glass border border-fuchsia-300/35 space-y-2.5">
+                            <div class="font-black text-fuchsia-100">🎟️ 쿠폰 코드 입력</div>
+                            <div class="flex gap-2">
+                                <input id="set-coupon-input" type="text" placeholder="쿠폰 코드 입력" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 outline-none" />
+                                <button id="btn-redeem-coupon" class="px-4 py-2 rounded-xl bg-fuchsia-300 text-slate-950 font-black text-xs shrink-0 active:scale-95">등록</button>
+                            </div>
+                        </div>
+                    </div>
+                `);
+
+                document.getElementById('btn-set-random-nick').onclick = () => {
+                    document.getElementById('set-nickname-input').value = generateRandomNickname();
+                };
+                document.getElementById('btn-save-profile').onclick = () => {
+                    const nick = document.getElementById('set-nickname-input').value.trim();
+                    const motto = document.getElementById('set-motto-input').value.trim();
+                    if (!nick) return showToast('닉네임을 입력해주세요.');
+                    state.name = nick;
+                    state.motto = motto;
+                    renderHUD();
+                    saveAll();
+                    showToast('프로필이 저장되었습니다!');
+                };
+                const slider = document.getElementById('set-volume-slider');
+                slider.oninput = () => {
+                    const v = Number(slider.value) / 100;
+                    state.volume = v;
+                    document.getElementById('set-volume-label').textContent = `${slider.value}%`;
+                    saveAll();
+                };
+                document.getElementById('btn-redeem-coupon').onclick = () => {
+                    const rawCode = (document.getElementById('set-coupon-input').value || '').trim();
+                    if (!rawCode) return showToast('쿠폰 코드를 입력해주세요.');
+                    const reward = COUPON_REWARDS[rawCode];
+                    if (!reward) return openCouponNotice('유효하지 않은 코드입니다.');
+                    if (!Array.isArray(state.redeemedCoupons)) state.redeemedCoupons = [];
+                    if (state.redeemedCoupons.includes(rawCode)) {
+                        return openCouponNotice('이미 이 단말기에서 등록된 코드입니다.');
+                    }
+                    state.redeemedCoupons.push(rawCode);
+                    state.pizza += reward.pizza || 0;
+                    state.tickets = (state.tickets || 0) + (reward.tickets || 0);
+                    if (reward.unlockAllColorsAndTitles) {
+                        const allTitles = [...BASE_TITLES, ...NORMAL_TITLES, ...RARE_TITLES];
+                        state.unlockedTitles = Array.from(new Set([...(state.unlockedTitles || []), ...allTitles]));
+                        state.activeTitles = Array.from(new Set([...(state.activeTitles || []), ...allTitles]));
+                        const allColorIds = COLORS.map(c => c.id);
+                        const allBorderIds = ['none', ...allColorIds];
+                        state.unlockedColors = Array.from(new Set([...(state.unlockedColors || []), ...allColorIds]));
+                        state.unlockedBorders = Array.from(new Set([...(state.unlockedBorders || []), ...allBorderIds]));
+                        state.unlockedMottoColors = Array.from(new Set([...(state.unlockedMottoColors || []), ...allColorIds]));
+                        state.unlockedMottoBorders = Array.from(new Set([...(state.unlockedMottoBorders || []), ...allBorderIds]));
+                    }
+                    playPopSound();
+                    renderHUD();
+                    saveAll();
+                    openCouponNotice(reward.msg || '보상이 지급되었습니다.');
+                };
+            }
+            document.getElementById('btn-open-settings').addEventListener('click', renderSettingsModal);
+
+            function spawnFloatingWord(x, y, text) {
+                const el = document.createElement('div');
+                el.className = 'floating-word';
+                el.textContent = text;
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                el.style.fontSize = `${Number(state.equipped?.titleFontSize) || 50}px`;
+                const cId = state.equipped?.titleColor || 'white';
+                if (cId === 'rainbow') {
+                    el.classList.add('rainbow-text');
+                } else {
+                    const cHex = cId === 'custom' ? normalizeHex(state.equipped?.titleCustomColor, '#ffffff') : (COLORS.find(c => c.id === cId)?.css || '#ffffff');
+                    el.style.color = cHex;
+                    el.style.webkitTextFillColor = cHex;
+                }
+                const bId = state.equipped?.titleBorder || 'none';
+                if (bId !== 'none') {
+                    const bHex = bId === 'custom' ? normalizeHex(state.equipped?.titleCustomBorder, '#38bdf8') : (COLORS.find(c => c.id === bId)?.css || '#38bdf8');
+                    el.style.webkitTextStroke = `2px ${bHex}`;
+                }
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 760);
+            }
+
+            function handleStagePress(clientX, clientY) {
+                if (isModalOpen) return;
+                ensureDailyNexonRice();
+                ensureMissionPeriods();
+                isPressed = true;
+                setSecondImageActive(true);
+                characterFrame.style.transform = 'scale(0.96)';
+                scoreDisplay.style.transform = 'scale(1.08)';
+
+                const gain = getClickGain();
+                const pizzaGain = getPizzaGain();
+                state.count += gain;
+                state.pizza += pizzaGain;
+                state.missionStats.dailyTouches = (state.missionStats.dailyTouches || 0) + 1;
+                state.missionStats.weeklyTouches = (state.missionStats.weeklyTouches || 0) + 1;
+
+                if (isBattleActive) {
+                    battleScore += 1;
+                    const me = battlePlayers.find(p => p.isMe);
+                    if (me) me.score = battleScore;
+                    renderBattleHud();
+                }
+
+                const pool = state.activeTitles && state.activeTitles.length ? state.activeTitles : BASE_TITLES;
+                const word = pool[Math.floor(Math.random() * pool.length)];
+                spawnFloatingWord(clientX || window.innerWidth / 2, clientY || window.innerHeight / 2, word);
+
+                playPopSound();
+                renderHUD();
+                saveAll();
+
+                clearTimeout(releaseTimer);
+                releaseTimer = setTimeout(() => {
+                    isPressed = false;
+                    setSecondImageActive(false);
+                    characterFrame.style.transform = '';
+                    scoreDisplay.style.transform = '';
+                }, 140);
+            }
+
+            stage.addEventListener('pointerdown', (e) => {
+                if (isModalOpen) return;
+                activePointerId = e.pointerId;
+                handleStagePress(e.clientX, e.clientY);
+            });
+            window.addEventListener('pointerup', (e) => {
+                if (activePointerId !== null && e.pointerId !== activePointerId) return;
+                activePointerId = null;
+                isPressed = false;
+                setSecondImageActive(false);
+                characterFrame.style.transform = '';
+                scoreDisplay.style.transform = '';
+            });
+
+            setInterval(() => {
+                const cps = Number(state.upgrades?.cps || 0);
+                if (cps > 0 && !isModalOpen) {
+                    state.count += cps;
+                    state.pizza += cps;
+                    renderHUD();
+                    saveAll();
+                }
+            }, 1000);
+
+            if (!state.name) {
+                nameModal.classList.remove('hidden');
+            }
+            document.getElementById('btn-random-init-name').addEventListener('click', () => {
+                document.getElementById('init-name-input').value = generateRandomNickname();
+            });
+            document.getElementById('btn-save-init-name').addEventListener('click', () => {
+                const v = document.getElementById('init-name-input').value.trim();
+                if (!v) return showToast('닉네임을 입력해주세요.');
+                state.name = v;
+                nameModal.classList.add('hidden');
+                renderHUD();
+                saveAll();
+            });
+
+            renderHUD();
+        })();
+    </script>
+</body>
+</html>
